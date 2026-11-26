@@ -21,7 +21,7 @@ export function FloatingOrderButton() {
       className={`fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-deep-blue px-5 py-3.5 font-body text-sm font-bold text-white shadow-lg transition-all hover:scale-[1.03] hover:bg-deep-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue md:hidden ${
         orderFormVisible ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"
       }`}
-      aria-label="Order now — go to contact form"
+      aria-label="Order now, go to contact form"
       aria-hidden={orderFormVisible}
       tabIndex={orderFormVisible ? -1 : undefined}
     >

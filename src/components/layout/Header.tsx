@@ -42,7 +42,7 @@ export function Header() {
           <a
             href="#home"
             className="hidden leading-none text-deep-blue sm:block"
-            aria-label={`${BRAND.name} — back to home`}
+            aria-label={`${BRAND.name}, back to home`}
           >
             <span className="block font-display text-xl font-bold">Kneaded with Love</span>
             <span className="mt-1 block font-body text-[0.65rem] font-bold tracking-[0.16em] text-lavender uppercase">

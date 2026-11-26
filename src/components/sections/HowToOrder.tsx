@@ -31,7 +31,7 @@ export function HowToOrder() {
           eyebrow="Simple & personal"
           headingId="order-heading"
           title="How to Order"
-          subtitle="Ordering is easy — we're a small home bakery, so every order gets personal attention."
+          subtitle="Ordering is easy. We're a small home bakery, so every order gets personal attention."
         />
 
         <ol className="grid gap-6 md:grid-cols-3">

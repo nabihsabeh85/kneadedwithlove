@@ -12,7 +12,7 @@ export function Menu() {
           eyebrow="Fresh from the oven"
           headingId="menu-heading"
           title="Choose your favorite"
-          subtitle="Pre-order only. Choose a pickup date at least 2 days in advance — exact address sent after your order is confirmed."
+          subtitle="Pre-order only. Choose a pickup date at least 2 days in advance. The exact address is sent after your order is confirmed."
         />
 
         <div className="space-y-16">
@@ -69,7 +69,7 @@ export function Menu() {
         <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-3xl bg-deep-blue px-6 py-7 text-center text-white sm:flex-row sm:px-8 sm:text-left">
           <div>
             <p className="font-display text-2xl font-bold sm:text-3xl">Know what sounds good?</p>
-            <p className="mt-1 text-sm text-white/80">Build your order below—we’ll confirm it within 6 hours.</p>
+            <p className="mt-1 text-sm text-white/80">Build your order below. We’ll confirm it within 6 hours.</p>
           </div>
           <Button href="#contact" variant="light" className="shrink-0">
             Build My Order

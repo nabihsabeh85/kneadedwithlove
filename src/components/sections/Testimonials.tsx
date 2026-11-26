@@ -48,7 +48,7 @@ export function Testimonials() {
           subtitle={
             hasReviews
               ? undefined
-              : "Our reviews live on our Google Business Profile — read what customers are saying, or add your own."
+              : "Our reviews live on our Google Business Profile: read what customers are saying, or add your own."
           }
         />
 

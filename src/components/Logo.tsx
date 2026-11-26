@@ -31,14 +31,14 @@ export function Logo({ size = "md", className = "" }: LogoProps) {
     <a
       href="#home"
       className={`group inline-flex shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue ${className}`}
-      aria-label={`${BRAND.name} — back to home`}
+      aria-label={`${BRAND.name}, back to home`}
     >
       {imageError ? (
         <LogoFallback size={size} />
       ) : (
         <img
           src={LOGO_SRC}
-          alt={`${BRAND.name} — homemade sourdough and baked goods`}
+          alt={`${BRAND.name}, homemade sourdough and baked goods`}
           width={240}
           height={240}
           onError={() => setImageError(true)}
