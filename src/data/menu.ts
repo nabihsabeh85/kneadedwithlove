@@ -81,7 +81,7 @@ export const menuCategories: MenuCategory[] = [
     items: [
       {
         name: "Oatmeal Dark Chocolate Sourdough",
-        description: "Four cookies per order — rich dark chocolate in a sourdough cookie.",
+        description: "Four cookies per order — rich dark chocolate and cinnamon in a sourdough cookie.",
         price: "4 for $10",
         priceUsd: 10,
         imageAlt: "Oatmeal dark chocolate sourdough cookies",
