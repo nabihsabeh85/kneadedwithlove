@@ -2,8 +2,8 @@ export const BRAND = {
   name: "Kneaded with Love",
   tagline: "Homemade sourdough & baked goods",
   email: "hello@kneadedwithlove.com",
-  phone: "(917) 671-7674",
-  phoneTel: "9176717674",
+  phone: "(561) 750-0896",
+  phoneTel: "5617500896",
   location: "West Boca Raton",
   pickupNote:
     "Pre-order only. Choose a pickup date at least 2 days in advance (order by 12pm Eastern). Exact pickup address sent after your order is confirmed.",
@@ -43,11 +43,11 @@ export type PaymentMethodId = (typeof PAYMENT_METHOD_IDS)[number];
 
 /**
  * Payment destinations shown on the order form.
- * Zelle uses the public phone. Venmo uses venmoUsername (no @).
+ * Zelle uses zelleRecipient (kept on the original number). Venmo uses venmoUsername (no @).
  */
 export const PAYMENT = {
   zelleName: BRAND.name,
-  zelleRecipient: BRAND.phone,
+  zelleRecipient: "(917) 671-7674",
   venmoUsername: "veronica-sabeh",
 } as const;
 

@@ -25,7 +25,9 @@ const CONFIG = {
   BAKERY_EMAIL: "hello@kneadedwithlove.com",
   TIMEZONE: "America/New_York",
   BRAND_NAME: "Kneaded with Love",
-  BRAND_PHONE: "(917) 671-7674",
+  BRAND_PHONE: "(561) 750-0896",
+  /** Zelle stays on this number. Keep in sync with PAYMENT.zelleRecipient in src/constants.ts */
+  ZELLE_RECIPIENT: "(917) 671-7674",
   /** Keep in sync with PAYMENT.venmoUsername in src/constants.ts */
   VENMO_USERNAME: "veronica-sabeh",
   BRAND_INSTAGRAM: "@kneadedwithlovefl",
@@ -553,7 +555,7 @@ function paymentNote_(order) {
   if (order.paymentMethod === "zelle") {
     return (
       "You chose Zelle. After we confirm, please send payment to " +
-      CONFIG.BRAND_PHONE +
+      CONFIG.ZELLE_RECIPIENT +
       " (" +
       CONFIG.BRAND_NAME +
       ")."

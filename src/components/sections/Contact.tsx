@@ -359,7 +359,7 @@ export function Contact() {
             <li className="flex gap-3">
               <span className="font-bold text-deep-blue">Pay</span>
               <span>
-                Zelle to {BRAND.phone}, Venmo @{PAYMENT.venmoUsername}, or pay at pickup
+                Zelle to {PAYMENT.zelleRecipient}, Venmo @{PAYMENT.venmoUsername}, or pay at pickup
               </span>
             </li>
             <li className="flex gap-3">
