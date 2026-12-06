@@ -3,17 +3,17 @@ import { SectionHeading } from "../ui/SectionHeading";
 
 const steps = [
   {
-    number: "01",
+    number: "1",
     title: "Build your order",
     description: "Choose your loaves and cookies in the order form below.",
   },
   {
-    number: "02",
+    number: "2",
     title: "We confirm the details",
     description: "We’ll reply within 6 hours to confirm your pickup date.",
   },
   {
-    number: "03",
+    number: "3",
     title: "Pick up & enjoy",
     description: `We’ll send the ${BRAND.location} address. Pay by Zelle, Venmo, or at pickup.`,
   },
@@ -33,19 +33,25 @@ export function HowToOrder() {
           subtitle="Ordering is easy. We're a small home bakery, so every order gets personal attention."
         />
 
-        <ol className="grid gap-6 md:grid-cols-3">
+        <ol className="relative grid gap-8 md:grid-cols-3 md:gap-10">
+          <span
+            className="absolute top-6 left-6 bottom-6 w-px bg-deep-blue/15 md:top-6 md:right-[16.66%] md:bottom-auto md:left-[16.66%] md:h-px md:w-auto"
+            aria-hidden
+          />
           {steps.map((step) => (
             <li
               key={step.number}
-              className="card-surface relative flex flex-col p-7"
+              className="relative grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 md:flex md:flex-col md:items-center md:text-center"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-light-lavender font-body text-sm font-bold text-lavender">
+              <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-lavender/60 bg-cream font-display text-2xl font-bold text-lavender">
                 {step.number}
               </span>
-              <h3 className="mt-5 font-display text-2xl font-bold text-deep-blue">{step.title}</h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-warm-gray">
-                {step.description}
-              </p>
+              <div>
+                <h3 className="font-display text-2xl font-bold text-deep-blue md:mt-4">{step.title}</h3>
+                <p className="mt-1 max-w-xs font-body text-sm leading-relaxed text-warm-gray md:mx-auto">
+                  {step.description}
+                </p>
+              </div>
             </li>
           ))}
         </ol>

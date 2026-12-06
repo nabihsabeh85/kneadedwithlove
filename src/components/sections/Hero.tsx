@@ -10,7 +10,7 @@ export function Hero() {
       aria-labelledby="hero-heading"
     >
       <WatercolorBackground />
-      <div className="relative mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-20 lg:px-12 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.8fr] lg:gap-20 lg:px-12 lg:py-16">
         <div className="text-center lg:text-left">
           <h1
             id="hero-heading"
@@ -20,7 +20,7 @@ export function Hero() {
           </h1>
           <div className="mx-auto mt-6 max-w-xl text-left font-body text-base leading-relaxed text-warm-gray sm:text-lg lg:mx-0">
             <p>
-              This bakery started at my own kitchen counter, when I got tired of
+              Hi, I&apos;m Veronica. This bakery started at my own kitchen counter, when I got tired of
               feeding my family bread full of preservatives and ingredients nobody
               needs. Real sourdough asks for four things: organic flour, water,
               kosher salt, and a live starter.
@@ -31,7 +31,7 @@ export function Hero() {
               Explore the Menu
             </Button>
             <Button href="#contact" variant="outline">
-              Start an Order
+              Order Now
             </Button>
           </div>
           <ul
@@ -44,7 +44,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
+        <div className="relative mx-auto w-full max-w-md lg:max-w-[26rem]">
           <div
             className="absolute -inset-5 rotate-3 rounded-[2.75rem] bg-light-lavender/80"
             aria-hidden

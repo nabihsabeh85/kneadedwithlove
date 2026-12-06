@@ -150,7 +150,7 @@ export function Header() {
                 onClick={closeMenu}
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-deep-blue px-6 font-semibold text-white"
               >
-                Start Your Order
+                Order Now
               </a>
             </li>
           </ul>

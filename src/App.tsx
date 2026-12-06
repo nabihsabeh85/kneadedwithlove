@@ -24,9 +24,9 @@ export default function App() {
         <Menu />
         <HowToOrder />
         <About />
-        <Gallery />
         <Testimonials />
         <Contact />
+        <Gallery />
       </main>
       <Footer />
       <FloatingOrderButton />

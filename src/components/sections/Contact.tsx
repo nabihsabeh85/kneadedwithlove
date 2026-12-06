@@ -8,7 +8,7 @@ import {
 } from "../../constants";
 import { menuCategories } from "../../data/menu";
 import { fetchPickupDates, getOrderIntakeUrl, submitOrder } from "../../lib/orderIntake";
-import { ADD_ORDER_ITEM_EVENT } from "../../lib/orderSelection";
+import { clearOrder, setItemQuantity, useOrderQuantities } from "../../lib/orderSelection";
 import { listAvailablePickupDates, formatPickupDateLabel } from "../../lib/pickupAvailability";
 import { PickupCalendar } from "../ui/PickupCalendar";
 import { SectionHeading } from "../ui/SectionHeading";
@@ -23,11 +23,6 @@ type FormState = {
   message: string;
 };
 
-type OrderQuantities = Record<string, number>;
-
-const ORDERABLE_ITEM_NAMES = new Set(
-  menuCategories.flatMap((category) => category.items.map((item) => item.name)),
-);
 
 const ORDER_CONVERSION_SEND_TO = "AW-18434421182/tKzxCNyZhrkdEL7jm9ZE";
 
@@ -105,7 +100,7 @@ const currency = new Intl.NumberFormat("en-US", {
 
 export function Contact() {
   const [form, setForm] = useState<FormState>(initialState);
-  const [quantities, setQuantities] = useState<OrderQuantities>({});
+  const quantities = useOrderQuantities();
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [formError, setFormError] = useState<FormError>(null);
@@ -177,33 +172,15 @@ export function Contact() {
     };
 
   const setQuantity = (name: string, next: number) => {
-    clearErrorFor("items");
-    setQuantities((prev) => {
-      const updated = { ...prev };
-      if (next <= 0) {
-        delete updated[name];
-      } else {
-        updated[name] = Math.min(next, 20);
-      }
-      return updated;
-    });
+    setItemQuantity(name, next);
   };
 
+  // Items can also be added from the menu cards, so clear the items message
+  // whenever the order changes, wherever the change came from.
   useEffect(() => {
-    const addMenuItem = (event: Event) => {
-      const name = (event as CustomEvent<string>).detail;
-      if (!ORDERABLE_ITEM_NAMES.has(name)) return;
-
-      setFormError((current) => (current?.step === "items" ? null : current));
-      setQuantities((current) => ({
-        ...current,
-        [name]: Math.min((current[name] ?? 0) + 1, 20),
-      }));
-    };
-
-    window.addEventListener(ADD_ORDER_ITEM_EVENT, addMenuItem);
-    return () => window.removeEventListener(ADD_ORDER_ITEM_EVENT, addMenuItem);
-  }, []);
+    if (Object.keys(quantities).length === 0) return;
+    setFormError((current) => (current?.step === "items" ? null : current));
+  }, [quantities]);
 
   const selectedItems = useMemo(
     () =>
@@ -280,18 +257,6 @@ export function Contact() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     // Checks run in the same order as the steps on screen.
     const formElement = e.currentTarget;
-    const invalidDetail = (["name", "phone", "email"] as const)
-      .map((field) => formElement.elements.namedItem(field))
-      .find(
-        (input): input is HTMLInputElement =>
-          input instanceof HTMLInputElement && !input.checkValidity(),
-      );
-
-    if (invalidDetail || !form.name.trim() || !form.phone.trim() || !form.email.trim()) {
-      e.preventDefault();
-      showFormError("details", "Please complete every required field.", invalidDetail);
-      return;
-    }
 
     if (selectedItems.length === 0) {
       e.preventDefault();
@@ -308,6 +273,19 @@ export function Contact() {
     if (!form.pickupDate || !pickupDates.includes(form.pickupDate)) {
       e.preventDefault();
       showFormError("date", "Please choose an available pickup date.");
+      return;
+    }
+
+    const invalidDetail = (["name", "phone", "email"] as const)
+      .map((field) => formElement.elements.namedItem(field))
+      .find(
+        (input): input is HTMLInputElement =>
+          input instanceof HTMLInputElement && !input.checkValidity(),
+      );
+
+    if (invalidDetail || !form.name.trim() || !form.phone.trim() || !form.email.trim()) {
+      e.preventDefault();
+      showFormError("details", "Please complete every required field.", invalidDetail);
       return;
     }
 
@@ -364,7 +342,7 @@ export function Contact() {
       setStatus("success");
       reportOrderConversion();
       setForm(initialState);
-      setQuantities({});
+      clearOrder();
     } catch (error) {
       console.error("Order submission failed", error);
       setStatus("error");
@@ -549,64 +527,6 @@ export function Contact() {
             <input type="hidden" name="pickup_date" value={form.pickupDate} />
             <input type="hidden" name="payment_method" value={form.paymentMethod} />
             <input type="hidden" name="details" value={buildNotification(form)} />
-            <div ref={detailsRef} tabIndex={-1} className="scroll-mt-28 focus:outline-none">
-              <h3 className={stepHeadingClass}>
-                <span className={stepNumberClass}>1.</span>Your details
-              </h3>
-              <p className="sr-only">Step 1 of 4</p>
-              {stepError("details")}
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
-                  Name <span aria-hidden="true">*</span>
-                </span>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  minLength={2}
-                  value={form.name}
-                  onChange={update("name")}
-                  {...detailsErrorProps(form.name)}
-                  className={inputClass}
-                  autoComplete="name"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
-                  Phone number <span aria-hidden="true">*</span>
-                </span>
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  minLength={7}
-                  value={form.phone}
-                  onChange={update("phone")}
-                  {...detailsErrorProps(form.phone)}
-                  className={inputClass}
-                  autoComplete="tel"
-                />
-              </label>
-            </div>
-
-            <label className="block">
-              <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
-                Email <span aria-hidden="true">*</span>
-              </span>
-              <input
-                type="email"
-                name="email"
-                required
-                value={form.email}
-                onChange={update("email")}
-                {...detailsErrorProps(form.email)}
-                className={inputClass}
-                autoComplete="email"
-              />
-            </label>
-
             <fieldset
               ref={itemsRef}
               tabIndex={-1}
@@ -615,9 +535,9 @@ export function Contact() {
             >
               <legend className="mb-4 block">
                 <span className={stepHeadingClass}>
-                  <span className={stepNumberClass}>2.</span>Choose your bakes{" "}
+                  <span className={stepNumberClass}>1.</span>Choose your bakes{" "}
                   <span aria-hidden="true">*</span>
-                  <span className="sr-only">, step 2 of 4</span>
+                  <span className="sr-only">, step 1 of 4</span>
                 </span>
               </legend>
               {stepError("items")}
@@ -731,9 +651,9 @@ export function Contact() {
             >
               <legend className="mb-4 block">
                 <span className={stepHeadingClass}>
-                  <span className={stepNumberClass}>3.</span>Choose a pickup date{" "}
+                  <span className={stepNumberClass}>2.</span>Choose a pickup date{" "}
                   <span aria-hidden="true">*</span>
-                  <span className="sr-only">, step 3 of 4</span>
+                  <span className="sr-only">, step 2 of 4</span>
                 </span>
               </legend>
               {stepError("date")}
@@ -760,6 +680,64 @@ export function Contact() {
               ) : null}
               <input type="hidden" name="pickupDate" value={form.pickupDate} />
             </fieldset>
+
+            <div ref={detailsRef} tabIndex={-1} className="scroll-mt-28 focus:outline-none">
+              <h3 className={stepHeadingClass}>
+                <span className={stepNumberClass}>3.</span>Your details
+              </h3>
+              <p className="sr-only">Step 3 of 4</p>
+              {stepError("details")}
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
+                  Name <span aria-hidden="true">*</span>
+                </span>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  minLength={2}
+                  value={form.name}
+                  onChange={update("name")}
+                  {...detailsErrorProps(form.name)}
+                  className={inputClass}
+                  autoComplete="name"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
+                  Phone number <span aria-hidden="true">*</span>
+                </span>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  minLength={7}
+                  value={form.phone}
+                  onChange={update("phone")}
+                  {...detailsErrorProps(form.phone)}
+                  className={inputClass}
+                  autoComplete="tel"
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
+                Email <span aria-hidden="true">*</span>
+              </span>
+              <input
+                type="email"
+                name="email"
+                required
+                value={form.email}
+                onChange={update("email")}
+                {...detailsErrorProps(form.email)}
+                className={inputClass}
+                autoComplete="email"
+              />
+            </label>
 
             <fieldset
               ref={paymentRef}

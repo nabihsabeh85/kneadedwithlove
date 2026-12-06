@@ -29,7 +29,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-light-lavender/80 bg-white/50">
-      <div className="section-padding mx-auto max-w-6xl pb-28 sm:pb-20 lg:pb-28">
+      <div className="mx-auto max-w-6xl px-5 pt-16 pb-28 sm:px-8 sm:py-20 lg:px-12 lg:py-28">
         <div className="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-start sm:justify-between sm:text-left">
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <Logo size="lg" />

@@ -1,12 +1,22 @@
 import { menuCategories } from "../../data/menu";
-import { addItemToOrder } from "../../lib/orderSelection";
+import {
+  MAX_QUANTITY,
+  addItemToOrder,
+  setItemQuantity,
+  useOrderQuantities,
+} from "../../lib/orderSelection";
 import { SectionHeading } from "../ui/SectionHeading";
 import { ImagePlaceholder } from "../ui/ImagePlaceholder";
 import { Button } from "../ui/Button";
 
+const stepperClass =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-deep-blue/30 bg-white text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40";
+
 export function Menu() {
+  const quantities = useOrderQuantities();
+
   return (
-    <section id="menu" className="section-padding" aria-labelledby="menu-heading">
+    <section id="menu" className="px-5 pt-16 pb-28 sm:px-8 sm:pt-20 sm:pb-20 lg:px-12 lg:pt-12 lg:pb-28" aria-labelledby="menu-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading headingId="menu-heading" title="Choose your favorite" />
 
@@ -58,14 +68,44 @@ export function Menu() {
                       <p className="mt-2 flex-1 font-body text-sm leading-relaxed text-warm-gray">
                         {item.description}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => addItemToOrder(item.name)}
-                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-deep-blue/30 px-3 py-2 font-body text-sm font-bold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
-                        aria-label={`Add to order: ${item.name}`}
-                      >
-                        Add to order
-                      </button>
+                      {quantities[item.name] ? (
+                        <div className="mt-4 flex items-center justify-between gap-2 rounded-full bg-light-lavender/60 p-1">
+                          <button
+                            type="button"
+                            className={stepperClass}
+                            onClick={() => setItemQuantity(item.name, quantities[item.name] - 1)}
+                            aria-label={`Remove one ${item.name}`}
+                          >
+                            <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                              <path d="M3 8h10" />
+                            </svg>
+                          </button>
+                          <span className="whitespace-nowrap font-body text-sm font-bold text-deep-blue" aria-live="polite">
+                            {quantities[item.name]}
+                            <span className="sr-only sm:not-sr-only"> added</span>
+                          </span>
+                          <button
+                            type="button"
+                            className={stepperClass}
+                            onClick={() => addItemToOrder(item.name)}
+                            disabled={quantities[item.name] >= MAX_QUANTITY}
+                            aria-label={`Add one more ${item.name}`}
+                          >
+                            <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                              <path d="M3 8h10M8 3v10" />
+                            </svg>
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => addItemToOrder(item.name)}
+                          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-deep-blue/30 px-3 py-2 font-body text-sm font-bold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
+                          aria-label={`Add to order: ${item.name}`}
+                        >
+                          Add to order
+                        </button>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -80,7 +120,7 @@ export function Menu() {
             <p className="mt-1 text-sm text-white/80">Build your order below. We’ll confirm it within 6 hours.</p>
           </div>
           <Button href="#contact" variant="light" className="shrink-0">
-            Build My Order
+            Order Now
           </Button>
         </div>
       </div>
