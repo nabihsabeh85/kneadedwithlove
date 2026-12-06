@@ -78,9 +78,6 @@ export function About() {
               className="aspect-[3/4] h-full w-full object-cover object-top"
             />
           </div>
-          <p className="absolute right-5 bottom-5 rounded-full bg-white/95 px-4 py-2 font-body text-xs font-bold tracking-wide text-deep-blue uppercase shadow-soft">
-            Four ingredients · Time
-          </p>
         </div>
       </div>
     </section>
