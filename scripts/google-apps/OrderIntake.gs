@@ -577,7 +577,7 @@ function sendCustomerEmail_(order) {
     "",
     "Thank you for your order request from " + CONFIG.BRAND_NAME + "!",
     "",
-    "We received your order and will contact you within 6 hours to confirm your pickup date.",
+    "We received your order and will contact you within 6 hours to confirm your order.",
     "",
     "Your request:",
   ]

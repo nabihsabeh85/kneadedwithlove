@@ -35,7 +35,7 @@ export function FloatingOrderButton() {
   return (
     <a
       href="#contact"
-      className={`fixed bottom-4 z-40 inline-flex min-h-12 items-center justify-center rounded-full bg-deep-blue px-6 font-body text-sm font-bold text-white shadow-lg transition-[opacity,transform,background-color] duration-300 hover:bg-deep-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue md:hidden ${
+      className={`fixed bottom-4 z-40 inline-flex min-h-12 items-center justify-center rounded-full bg-deep-blue px-6 font-body text-sm font-bold text-white shadow-lift transition-[opacity,transform,background-color] duration-300 hover:bg-deep-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue md:hidden ${
         count > 0 ? "inset-x-4" : "right-4"
       } ${hidden ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"}`}
       aria-hidden={hidden}

@@ -20,7 +20,7 @@ export function Hero() {
           </h1>
           <div className="mx-auto mt-6 max-w-xl text-left font-body text-base leading-relaxed text-warm-gray sm:text-lg lg:mx-0">
             <p>
-              Hi, I&apos;m Veronica. This bakery started at my own kitchen counter, when I got tired of
+              I&apos;m Veronica. This bakery started at my own kitchen counter, when I got tired of
               feeding my family bread full of preservatives and ingredients nobody
               needs. Real sourdough asks for four things: organic flour, water,
               kosher salt, and a live starter.
@@ -49,7 +49,7 @@ export function Hero() {
             className="absolute -inset-5 rotate-3 rounded-[2.75rem] bg-light-lavender/80"
             aria-hidden
           />
-          <div className="relative overflow-hidden rounded-[2.5rem] border-8 border-white bg-white shadow-2xl">
+          <div className="relative overflow-hidden rounded-[2.5rem] border-8 border-white bg-white shadow-lift">
             <img
               src={productImageSrc("veronica.jpg")}
               srcSet={productImageSrcSet("veronica.jpg", [600, 900])}

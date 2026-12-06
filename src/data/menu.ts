@@ -18,6 +18,8 @@ export type MenuItem = {
 export type MenuCategory = {
   id: string;
   title: string;
+  /** Optional line shown under the category heading */
+  note?: string;
   items: MenuItem[];
 };
 
@@ -109,6 +111,7 @@ export const menuCategories: MenuCategory[] = [
   {
     id: "cakepops",
     title: "Cakepops",
+    note: "Made by The Pop Trio, Veronica’s three kids.",
     items: [
       {
         name: "Funfetti Frenzy Vanilla",

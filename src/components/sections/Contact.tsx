@@ -82,7 +82,7 @@ function customerConfirmation(paymentMethod: PaymentMethodId | "") {
 
   return `Thank you for your order request from Kneaded with Love!
 
-We received your order and will contact you within 6 hours to confirm your pickup date.
+We received your order and will contact you within 6 hours to confirm your order.
 
 ${paymentNote}
 
@@ -866,7 +866,7 @@ export function Contact() {
             aria-modal="true"
             aria-labelledby="order-confirmation-title"
             aria-describedby="order-confirmation-message"
-            className="w-full max-w-md rounded-3xl border border-light-lavender bg-cream p-7 text-center shadow-2xl sm:p-9"
+            className="w-full max-w-md rounded-3xl border border-light-lavender bg-cream p-7 text-center shadow-lift sm:p-9"
           >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-light-lavender text-lavender">
               <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
@@ -888,13 +888,13 @@ export function Contact() {
                   Thank you! We emailed your order details to{" "}
                   <strong className="text-deep-blue">{confirmationEmail}</strong> and will
                   contact you within <strong className="text-deep-blue">6 hours</strong> to
-                  confirm your pickup date. You can pay by Zelle, Venmo, or at pickup.
+                  confirm your order. You can pay by Zelle, Venmo, or at pickup.
                 </>
               ) : (
                 <>
                   Thank you! We have your request and will contact you within{" "}
-                  <strong className="text-deep-blue">6 hours</strong> to confirm your pickup
-                  date. You can pay by Zelle, Venmo, or at pickup.
+                  <strong className="text-deep-blue">6 hours</strong> to confirm your
+                  order. You can pay by Zelle, Venmo, or at pickup.
                 </>
               )}
             </p>

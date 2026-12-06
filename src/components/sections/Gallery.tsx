@@ -8,7 +8,7 @@ export function Gallery() {
       className="section-padding bg-light-lavender/20"
       aria-labelledby="follow-heading"
     >
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-3xl border border-light-lavender/70 bg-white px-6 py-10 text-center shadow-card sm:px-10 sm:py-12">
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-3xl border border-light-lavender/70 bg-white px-6 py-10 text-center shadow-soft sm:px-10 sm:py-12">
         <div>
           <h2
             id="follow-heading"

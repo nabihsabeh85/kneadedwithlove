@@ -5,12 +5,12 @@ const steps = [
   {
     number: "1",
     title: "Build your order",
-    description: "Choose your loaves and cookies in the order form below.",
+    description: "Choose your bakes and a pickup date in the order form below.",
   },
   {
     number: "2",
     title: "We confirm the details",
-    description: "We’ll reply within 6 hours to confirm your pickup date.",
+    description: "We’ll reply within 6 hours to confirm your order.",
   },
   {
     number: "3",

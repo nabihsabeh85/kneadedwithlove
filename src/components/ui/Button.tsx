@@ -12,13 +12,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-deep-blue text-white hover:bg-deep-blue/90 shadow-soft hover:shadow-lg",
+    "bg-deep-blue text-white hover:bg-deep-blue/90 shadow-soft hover:shadow-lift",
   secondary:
-    "bg-lavender text-white hover:bg-lavender/90 shadow-soft hover:shadow-lg",
+    "bg-lavender text-white hover:bg-lavender/90 shadow-soft hover:shadow-lift",
   outline:
     "border-2 border-deep-blue/20 bg-white/70 text-deep-blue hover:border-lavender hover:bg-light-lavender/40",
   light:
-    "bg-white text-deep-blue shadow-soft hover:-translate-y-0.5 hover:bg-cream hover:shadow-lg",
+    "bg-white text-deep-blue shadow-soft hover:-translate-y-0.5 hover:bg-cream hover:shadow-lift",
 };
 
 export function Button({

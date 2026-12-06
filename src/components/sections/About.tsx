@@ -65,7 +65,7 @@ export function About() {
           </div>
         </div>
         <div className="relative lg:sticky lg:top-28">
-          <div className="overflow-hidden rounded-[2.5rem] bg-cream shadow-card">
+          <div className="overflow-hidden rounded-[2.5rem] bg-cream shadow-soft">
             <img
               src={productImageSrc("veronica.jpg")}
               srcSet={productImageSrcSet("veronica.jpg", [600, 900])}

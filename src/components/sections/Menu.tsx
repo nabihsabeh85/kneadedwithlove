@@ -23,9 +23,14 @@ export function Menu() {
         <div className="space-y-16">
           {menuCategories.map((category) => (
             <div key={category.id}>
-              <h3 className="mb-6 border-b border-deep-blue/10 pb-3 font-display text-3xl font-bold text-deep-blue sm:text-4xl">
-                {category.title}
-              </h3>
+              <div className="mb-6 border-b border-deep-blue/10 pb-3">
+                <h3 className="font-display text-3xl font-bold text-deep-blue sm:text-4xl">
+                  {category.title}
+                </h3>
+                {category.note && (
+                  <p className="mt-1 font-body text-sm text-warm-gray">{category.note}</p>
+                )}
+              </div>
               <ul
                 className={`grid grid-cols-2 gap-3 sm:gap-6 ${
                   category.items.length === 4
@@ -38,7 +43,7 @@ export function Menu() {
                 {category.items.map((item) => (
                   <li
                     key={item.name}
-                    className="card-surface group flex min-w-0 flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="card-surface group flex min-w-0 flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift"
                   >
                     <ImagePlaceholder
                       alt={item.imageAlt}
