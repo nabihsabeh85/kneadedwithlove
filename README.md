@@ -276,10 +276,23 @@ npm run preview  # preview production build locally
 
 ## Logo
 
-Brand logo: `public/images/logo.png`
+Brand logo: `public/images/logo.png` (the original, also used as the favicon).
+The site displays `public/images/opt/logo-240.webp`, a 240px copy of the same file.
 
 The site palette is derived from the logo and defined in one place — the `@theme`
 block in `src/index.css`. If the logo art changes, retune those tokens to match.
+
+## Photos
+
+Each photo in `public/images` has smaller WebP copies in `public/images/opt`,
+named `<photo>-480.webp` and `<photo>-800.webp` (`veronica-600.webp` and
+`veronica-900.webp` for the portrait). The site serves those and keeps the
+original JPEG as a fallback. When you add or replace a photo, regenerate its
+copies, for example with Pillow:
+
+```bash
+python3 -c "from PIL import Image; im=Image.open('public/images/NAME.jpg').convert('RGB'); [im.resize((w, round(im.height*w/im.width))).save(f'public/images/opt/NAME-{w}.webp', quality=80) for w in (480, 800)]"
+```
 
 ---
 

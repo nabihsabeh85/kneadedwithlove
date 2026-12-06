@@ -88,7 +88,7 @@ export function PickupCalendar({
 
   if (sorted.length === 0) {
     return (
-      <p className="rounded-2xl border border-light-lavender bg-white/90 px-4 py-3 font-body text-sm text-warm-gray">
+      <p className="rounded-2xl border border-lavender/40 bg-white px-4 py-3 font-body text-sm text-warm-gray">
         No pickup dates are open right now. Please text us and we will find a time
         that works.
       </p>
@@ -97,28 +97,32 @@ export function PickupCalendar({
 
   return (
     <div>
-      <div className="rounded-2xl border border-light-lavender bg-white/90 p-4">
+      <div className="rounded-2xl border border-lavender/40 bg-white p-3 sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-light-lavender font-body text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-lavender/70 text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => shiftMonth(-1)}
             disabled={disabled || !canGoPrev}
             aria-label="Previous month"
           >
-            ‹
+            <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M10 3 5 8l5 5" />
+            </svg>
           </button>
           <p className="font-display text-xl font-bold text-deep-blue" aria-live="polite">
             {title}
           </p>
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-light-lavender font-body text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-lavender/70 text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => shiftMonth(1)}
             disabled={disabled || !canGoNext}
             aria-label="Next month"
           >
-            ›
+            <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 3 5 5-5 5" />
+            </svg>
           </button>
         </div>
 
@@ -126,7 +130,7 @@ export function PickupCalendar({
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="pb-1 font-body text-[11px] font-bold tracking-wide text-lavender uppercase"
+              className="pb-1 font-body text-xs font-bold text-lavender"
             >
               {day}
             </div>
@@ -145,14 +149,14 @@ export function PickupCalendar({
                 onClick={() => onChange(ymd)}
                 aria-label={formatPickupDateLabel(ymd)}
                 aria-pressed={isSelected}
-                className={`flex h-10 items-center justify-center rounded-xl font-body text-sm transition-colors ${
-                  !inMonth
-                    ? "text-warm-gray/35"
-                    : isSelected
-                      ? "bg-soft-blue font-bold text-deep-blue"
-                      : isAvailable
-                        ? "text-deep-blue hover:bg-light-lavender/50"
-                        : "text-warm-gray/35 line-through"
+                className={`flex h-11 items-center justify-center rounded-xl font-body text-sm transition-colors ${
+                  isSelected
+                    ? "bg-deep-blue font-bold text-white"
+                    : isAvailable
+                      ? `bg-light-lavender/70 font-semibold text-deep-blue hover:bg-light-lavender ${
+                          inMonth ? "" : "ring-1 ring-inset ring-lavender/40"
+                        }`
+                      : "text-warm-gray/40"
                 } disabled:cursor-not-allowed`}
               >
                 {parsed?.day}
@@ -166,7 +170,7 @@ export function PickupCalendar({
           Pickup on <strong>{formatPickupDateLabel(value)}</strong>
         </p>
       ) : (
-        <p className="mt-3 font-body text-sm text-warm-gray/80">
+        <p className="mt-3 font-body text-sm text-warm-gray">
           Choose a date at least 2 days out. Orders after 12pm Eastern count from
           the next morning.
         </p>

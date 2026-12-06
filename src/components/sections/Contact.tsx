@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useEffect, useMemo, useState } from "react";
+import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   BRAND,
   PAYMENT,
@@ -49,6 +49,30 @@ const initialState: FormState = {
 
 type SubmitStatus = "idle" | "sending" | "success" | "error";
 
+/** Which part of the form a validation message belongs to, in on-screen order. */
+type FormStep = "details" | "items" | "date" | "payment";
+
+type FormError = { step: FormStep; message: string } | null;
+
+type PlacedOrder = {
+  items: { name: string; quantity: number; total: string }[];
+  estimatedTotal: string;
+  pickupDate: string;
+  paymentMethod: PaymentMethodId | "";
+};
+
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+function formatShortPickupDate(ymd: string): string {
+  const [year, month, day] = ymd.split("-").map(Number);
+  if (!year || !month || !day) return ymd;
+  return shortDate.format(new Date(year, month - 1, day));
+}
+
 const ORDER_RECEIVED_PARAM = "order-received";
 
 function customerConfirmation(paymentMethod: PaymentMethodId | "") {
@@ -84,6 +108,12 @@ export function Contact() {
   const [quantities, setQuantities] = useState<OrderQuantities>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [formError, setFormError] = useState<FormError>(null);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const itemsRef = useRef<HTMLFieldSetElement>(null);
+  const dateRef = useRef<HTMLFieldSetElement>(null);
+  const paymentRef = useRef<HTMLFieldSetElement>(null);
   // Set only once the order backend confirms it sent the confirmation email, so
   // the success dialog never promises mail we cannot account for.
   const [confirmationEmail, setConfirmationEmail] = useState("");
@@ -125,13 +155,29 @@ export function Contact() {
     setForm((prev) => ({ ...prev, pickupDate: "" }));
   }, [form.pickupDate, pickupDates]);
 
+  const stepOfField: Partial<Record<keyof FormState, FormStep>> = {
+    name: "details",
+    phone: "details",
+    email: "details",
+    pickupDate: "date",
+    paymentMethod: "payment",
+  };
+
+  /** A message goes away as soon as the customer touches the part it is about. */
+  const clearErrorFor = (step: FormStep) => {
+    setFormError((current) => (current?.step === step ? null : current));
+  };
+
   const update =
     (field: keyof FormState) =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
+      const step = stepOfField[field];
+      if (step) clearErrorFor(step);
     };
 
   const setQuantity = (name: string, next: number) => {
+    clearErrorFor("items");
     setQuantities((prev) => {
       const updated = { ...prev };
       if (next <= 0) {
@@ -148,6 +194,7 @@ export function Contact() {
       const name = (event as CustomEvent<string>).detail;
       if (!ORDERABLE_ITEM_NAMES.has(name)) return;
 
+      setFormError((current) => (current?.step === "items" ? null : current));
       setQuantities((current) => ({
         ...current,
         [name]: Math.min((current[name] ?? 0) + 1, 20),
@@ -209,45 +256,68 @@ export function Contact() {
       `Submitted from: ${BRAND.website}`,
     ].join("\n");
 
+  const stepRefs = {
+    details: detailsRef,
+    items: itemsRef,
+    date: dateRef,
+    payment: paymentRef,
+  } as const;
+
+  /**
+   * Shows the message inside the step that needs attention and brings that
+   * step on screen, so the customer is never left looking at a dead button.
+   */
+  const showFormError = (step: FormStep, message: string, focusTarget?: HTMLElement | null) => {
+    setStatus("idle");
+    setErrorMessage("");
+    setFormError({ step, message });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = stepRefs[step].current;
+    target?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    (focusTarget ?? target)?.focus({ preventScroll: true });
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    if (
-      !form.name.trim() ||
-      !form.phone.trim() ||
-      !form.email.trim()
-    ) {
+    // Checks run in the same order as the steps on screen.
+    const formElement = e.currentTarget;
+    const invalidDetail = (["name", "phone", "email"] as const)
+      .map((field) => formElement.elements.namedItem(field))
+      .find(
+        (input): input is HTMLInputElement =>
+          input instanceof HTMLInputElement && !input.checkValidity(),
+      );
+
+    if (invalidDetail || !form.name.trim() || !form.phone.trim() || !form.email.trim()) {
       e.preventDefault();
-      setStatus("error");
-      setErrorMessage("Please complete every required field.");
+      showFormError("details", "Please complete every required field.", invalidDetail);
       return;
     }
 
     if (selectedItems.length === 0) {
       e.preventDefault();
-      setStatus("error");
-      setErrorMessage("Please add at least one item to your order.");
+      showFormError("items", "Please add at least one item to your order.");
       return;
     }
 
     if (pickupDatesStatus === "loading") {
       e.preventDefault();
-      setStatus("error");
-      setErrorMessage("Pickup dates are still loading. Please wait a moment and try again.");
+      showFormError("date", "Pickup dates are still loading. Please wait a moment and try again.");
       return;
     }
 
     if (!form.pickupDate || !pickupDates.includes(form.pickupDate)) {
       e.preventDefault();
-      setStatus("error");
-      setErrorMessage("Please choose an available pickup date.");
+      showFormError("date", "Please choose an available pickup date.");
       return;
     }
 
     if (!form.paymentMethod) {
       e.preventDefault();
-      setStatus("error");
-      setErrorMessage("Please choose how you'd like to pay (Zelle, Venmo, or at pickup).");
+      showFormError("payment", "Please choose how you'd like to pay (Zelle, Venmo, or at pickup).");
       return;
     }
+
+    setFormError(null);
 
     const intakeUrl = getOrderIntakeUrl();
     if (!intakeUrl) {
@@ -279,6 +349,16 @@ export function Contact() {
         message: form.message.trim(),
         honeypot,
         source: BRAND.website,
+      });
+      setPlacedOrder({
+        items: selectedItems.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          total: item.lineTotal === null ? item.price : currency.format(item.lineTotal),
+        })),
+        estimatedTotal,
+        pickupDate: form.pickupDate,
+        paymentMethod: form.paymentMethod,
       });
       setConfirmationEmail(email);
       setStatus("success");
@@ -312,13 +392,46 @@ export function Contact() {
   }, []);
 
   const inputClass =
-    "w-full rounded-2xl border border-light-lavender bg-white/90 px-4 py-3 font-body text-warm-gray placeholder:text-warm-gray/50 transition-colors focus:border-lavender focus:outline-none focus:ring-2 focus:ring-lavender/40";
+    "w-full rounded-2xl border border-lavender/70 bg-white px-4 py-3 font-body text-warm-gray placeholder:text-warm-gray/80 transition-colors focus:border-deep-blue focus:outline-none focus:ring-2 focus:ring-lavender/40 aria-[invalid=true]:border-red-700";
 
   const stepperClass =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-light-lavender bg-white font-body text-lg leading-none text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-11 w-11 items-center justify-center rounded-full border border-lavender/70 bg-white text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40 disabled:cursor-not-allowed disabled:opacity-40";
+
+  const stepHeadingClass = "block font-display text-2xl font-bold text-deep-blue sm:text-[1.75rem]";
+  const stepNumberClass = "mr-1.5 text-lavender";
+
+  const stepError = (step: FormStep) =>
+    formError?.step === step ? (
+      <p
+        id={`order-error-${step}`}
+        role="alert"
+        className="mt-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-body text-sm font-semibold text-red-800"
+      >
+        {formError.message}
+      </p>
+    ) : null;
+
+  const detailsInvalid = formError?.step === "details";
+  const detailsErrorProps = (value: string) =>
+    detailsInvalid && !value.trim()
+      ? { "aria-invalid": true as const, "aria-describedby": "order-error-details" }
+      : detailsInvalid
+        ? { "aria-describedby": "order-error-details" }
+        : {};
+
+  const recapParts = [
+    selectedItems.length > 0
+      ? `${selectedItems.reduce((sum, item) => sum + item.quantity, 0)} ${
+          selectedItems.reduce((sum, item) => sum + item.quantity, 0) === 1 ? "item" : "items"
+        }`
+      : null,
+    selectedItems.length > 0 ? estimatedTotal : null,
+    form.pickupDate ? `Pickup ${formatShortPickupDate(form.pickupDate)}` : null,
+  ].filter(Boolean);
 
   const dismissDialog = () => {
     setStatus("idle");
+    setPlacedOrder(null);
   };
 
   return (
@@ -330,40 +443,39 @@ export function Contact() {
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-5 lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:col-span-2 lg:self-start">
           <SectionHeading
-            eyebrow="Ready when you are"
             headingId="contact-heading"
             title="Build your order"
             subtitle="Choose your bakes and a pickup date. Nothing is charged until your order is confirmed."
             align="left"
           />
 
-          <ul className="space-y-4 font-body text-sm sm:text-base">
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Pickup</span>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 font-body text-sm sm:text-base">
+            <dt className="font-bold text-deep-blue">Pickup</dt>
+            <dd className="min-w-0 break-words">
               <span>
                 {BRAND.location} · choose a date
               </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Phone / Text</span>
+            </dd>
+            <dt className="font-bold text-deep-blue">Phone / Text</dt>
+            <dd className="min-w-0 break-words">
               <a href={`tel:${BRAND.phoneTel}`} className="hover:text-lavender">
                 {BRAND.phone}
               </a>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Email</span>
+            </dd>
+            <dt className="font-bold text-deep-blue">Email</dt>
+            <dd className="min-w-0 break-words">
               <a href={`mailto:${BRAND.orderEmail}`} className="hover:text-lavender">
                 {BRAND.orderEmail}
               </a>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Pay</span>
+            </dd>
+            <dt className="font-bold text-deep-blue">Pay</dt>
+            <dd className="min-w-0 break-words">
               <span>
                 Zelle to {PAYMENT.zelleRecipient}, Venmo @{PAYMENT.venmoUsername}, or pay at pickup
               </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Instagram</span>
+            </dd>
+            <dt className="font-bold text-deep-blue">Instagram</dt>
+            <dd className="min-w-0 break-words">
               <a
                 href={BRAND.instagram}
                 target="_blank"
@@ -372,9 +484,9 @@ export function Contact() {
               >
                 {BRAND.instagramHandle}
               </a>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-deep-blue">Facebook</span>
+            </dd>
+            <dt className="font-bold text-deep-blue">Facebook</dt>
+            <dd className="min-w-0 break-words">
               <a
                 href={BRAND.facebook}
                 target="_blank"
@@ -383,28 +495,17 @@ export function Contact() {
               >
                 Kneaded with Love
               </a>
-            </li>
-          </ul>
+            </dd>
+          </dl>
 
-          <p className="mt-6 font-body text-sm leading-relaxed text-warm-gray/90">
-            {BRAND.pickupNote}
-          </p>
-          <p className="mt-3 font-body text-xs leading-relaxed text-warm-gray/75">
+          <p className="mt-6 font-body text-xs leading-relaxed text-warm-gray">
             {BRAND.cottageFoodNote}
           </p>
         </div>
 
-        <div className="lg:col-span-3">
-          {status === "error" && (
-            <div
-              role="alert"
-              className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-body text-deep-blue"
-            >
-              {errorMessage || "Something went wrong. Please try again or text us directly."}
-            </div>
-          )}
-
+        <div className="min-w-0 lg:col-span-3">
           <form
+            noValidate
             onSubmit={(event) => {
               void handleSubmit(event);
             }}
@@ -448,13 +549,12 @@ export function Contact() {
             <input type="hidden" name="pickup_date" value={form.pickupDate} />
             <input type="hidden" name="payment_method" value={form.paymentMethod} />
             <input type="hidden" name="details" value={buildNotification(form)} />
-            <div>
-              <p className="font-body text-xs font-bold tracking-[0.18em] text-lavender uppercase">
-                Step 1 of 4
-              </p>
-              <h3 className="mt-1 font-display text-2xl font-bold text-deep-blue">
-                Your details
+            <div ref={detailsRef} tabIndex={-1} className="scroll-mt-28 focus:outline-none">
+              <h3 className={stepHeadingClass}>
+                <span className={stepNumberClass}>1.</span>Your details
               </h3>
+              <p className="sr-only">Step 1 of 4</p>
+              {stepError("details")}
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
@@ -468,6 +568,7 @@ export function Contact() {
                   minLength={2}
                   value={form.name}
                   onChange={update("name")}
+                  {...detailsErrorProps(form.name)}
                   className={inputClass}
                   autoComplete="name"
                 />
@@ -483,6 +584,7 @@ export function Contact() {
                   minLength={7}
                   value={form.phone}
                   onChange={update("phone")}
+                  {...detailsErrorProps(form.phone)}
                   className={inputClass}
                   autoComplete="tel"
                 />
@@ -499,28 +601,34 @@ export function Contact() {
                 required
                 value={form.email}
                 onChange={update("email")}
+                {...detailsErrorProps(form.email)}
                 className={inputClass}
                 autoComplete="email"
               />
             </label>
 
-            <fieldset>
+            <fieldset
+              ref={itemsRef}
+              tabIndex={-1}
+              className="min-w-0 scroll-mt-28 focus:outline-none"
+              aria-describedby={formError?.step === "items" ? "order-error-items" : undefined}
+            >
               <legend className="mb-4 block">
-                <span className="block font-body text-xs font-bold tracking-[0.18em] text-lavender uppercase">
-                  Step 2 of 4
-                </span>
-                <span className="mt-1 block font-display text-2xl font-bold text-deep-blue">
-                  Choose your bakes <span aria-hidden="true">*</span>
+                <span className={stepHeadingClass}>
+                  <span className={stepNumberClass}>2.</span>Choose your bakes{" "}
+                  <span aria-hidden="true">*</span>
+                  <span className="sr-only">, step 2 of 4</span>
                 </span>
               </legend>
+              {stepError("items")}
 
               <div className="space-y-5">
                 {menuCategories.map((category) => (
                   <div key={category.id}>
-                    <h4 className="mb-2 font-body text-xs font-bold tracking-wide text-lavender uppercase">
+                    <p className="mb-2 font-body text-sm font-bold text-lavender">
                       {category.title}
-                    </h4>
-                    <ul className="space-y-2">
+                    </p>
+                    <ul className="space-y-2" aria-label={category.title}>
                       {category.items.map((item) => {
                         const quantity = quantities[item.name] ?? 0;
                         const selected = quantity > 0;
@@ -530,15 +638,15 @@ export function Contact() {
                             key={item.name}
                             className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors ${
                               selected
-                                ? "border-soft-blue bg-soft-blue/10"
-                                : "border-light-lavender bg-white/90"
+                                ? "border-deep-blue bg-soft-blue/10"
+                                : "border-lavender/40 bg-white"
                             }`}
                           >
                             <div className="min-w-0">
-                              <p className="truncate font-body text-sm font-semibold text-deep-blue">
+                              <p className="break-words font-body text-sm font-semibold text-deep-blue">
                                 {item.name}
                               </p>
-                              <p className="font-body text-xs text-warm-gray/80">{item.price}</p>
+                              <p className="font-body text-xs text-warm-gray">{item.price}</p>
                             </div>
 
                             {selected ? (
@@ -549,7 +657,9 @@ export function Contact() {
                                   onClick={() => setQuantity(item.name, quantity - 1)}
                                   aria-label={`Remove one ${item.name}`}
                                 >
-                                  −
+                                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                                    <path d="M3 8h10" />
+                                  </svg>
                                 </button>
                                 <span
                                   className="w-6 text-center font-body text-sm font-bold text-deep-blue"
@@ -564,14 +674,17 @@ export function Contact() {
                                   aria-label={`Add one more ${item.name}`}
                                   disabled={quantity >= 20}
                                 >
-                                  +
+                                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                                    <path d="M3 8h10M8 3v10" />
+                                  </svg>
                                 </button>
                               </div>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => setQuantity(item.name, 1)}
-                                className="shrink-0 rounded-full border border-deep-blue/20 bg-white px-4 py-2 font-body text-sm font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
+                                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-deep-blue/30 bg-white px-5 font-body text-sm font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
+                                aria-label={`Add ${item.name}`}
                               >
                                 Add
                               </button>
@@ -586,7 +699,7 @@ export function Contact() {
 
               <div className="mt-4 rounded-2xl border border-lavender/30 bg-white/70 px-4 py-3 font-body text-sm text-deep-blue">
                 {selectedItems.length === 0 ? (
-                  <span className="text-warm-gray/80">No items added yet.</span>
+                  <span className="text-warm-gray">No items added yet.</span>
                 ) : (
                   <>
                     <ul className="space-y-1">
@@ -610,17 +723,22 @@ export function Contact() {
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset
+              ref={dateRef}
+              tabIndex={-1}
+              className="min-w-0 scroll-mt-28 focus:outline-none"
+              aria-describedby={formError?.step === "date" ? "order-error-date" : undefined}
+            >
               <legend className="mb-4 block">
-                <span className="block font-body text-xs font-bold tracking-[0.18em] text-lavender uppercase">
-                  Step 3 of 4
-                </span>
-                <span className="mt-1 block font-display text-2xl font-bold text-deep-blue">
-                  Choose a pickup date <span aria-hidden="true">*</span>
+                <span className={stepHeadingClass}>
+                  <span className={stepNumberClass}>3.</span>Choose a pickup date{" "}
+                  <span aria-hidden="true">*</span>
+                  <span className="sr-only">, step 3 of 4</span>
                 </span>
               </legend>
+              {stepError("date")}
               {pickupDatesStatus === "loading" ? (
-                <p className="rounded-2xl border border-light-lavender bg-white/90 px-4 py-3 font-body text-sm text-warm-gray">
+                <p className="rounded-2xl border border-lavender/40 bg-white px-4 py-3 font-body text-sm text-warm-gray">
                   Loading available pickup dates…
                 </p>
               ) : (
@@ -628,35 +746,43 @@ export function Contact() {
                   availableDates={pickupDates}
                   value={form.pickupDate}
                   disabled={status === "sending"}
-                  onChange={(pickupDate) => setForm((prev) => ({ ...prev, pickupDate }))}
+                  onChange={(pickupDate) => {
+                    setForm((prev) => ({ ...prev, pickupDate }));
+                    clearErrorFor("date");
+                  }}
                 />
               )}
               {pickupDatesStatus === "local" && getOrderIntakeUrl() ? (
-                <p className="mt-3 font-body text-xs text-warm-gray/80">
+                <p className="mt-3 font-body text-xs text-warm-gray">
                   Closed dates may not be shown until you submit. If a date is not
                   available, we will ask you to pick another.
                 </p>
               ) : null}
-              <input type="hidden" name="pickupDate" value={form.pickupDate} required />
+              <input type="hidden" name="pickupDate" value={form.pickupDate} />
             </fieldset>
 
-            <fieldset>
+            <fieldset
+              ref={paymentRef}
+              tabIndex={-1}
+              className="min-w-0 scroll-mt-28 focus:outline-none"
+              aria-describedby={formError?.step === "payment" ? "order-error-payment" : undefined}
+            >
               <legend className="mb-4 block">
-                <span className="block font-body text-xs font-bold tracking-[0.18em] text-lavender uppercase">
-                  Step 4 of 4
-                </span>
-                <span className="mt-1 block font-display text-2xl font-bold text-deep-blue">
-                  Payment preference <span aria-hidden="true">*</span>
+                <span className={stepHeadingClass}>
+                  <span className={stepNumberClass}>4.</span>Payment preference{" "}
+                  <span aria-hidden="true">*</span>
+                  <span className="sr-only">, step 4 of 4</span>
                 </span>
               </legend>
+              {stepError("payment")}
               <div className="grid gap-3">
                 {PAYMENT_METHODS.map((method) => (
                   <label
                     key={method.id}
                     className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 font-body transition-colors ${
                       form.paymentMethod === method.id
-                        ? "border-soft-blue bg-soft-blue/10 text-deep-blue"
-                        : "border-light-lavender bg-white/90 text-warm-gray hover:border-soft-blue/50"
+                        ? "border-deep-blue bg-soft-blue/10 text-deep-blue"
+                        : "border-lavender/40 bg-white text-warm-gray hover:border-lavender"
                     }`}
                   >
                     <input
@@ -670,7 +796,7 @@ export function Contact() {
                     />
                     <span>
                       <span className="block font-semibold text-deep-blue">{method.label}</span>
-                      <span className="mt-0.5 block text-sm text-warm-gray/85">
+                      <span className="mt-0.5 block text-sm text-warm-gray">
                         {method.description}
                       </span>
                     </span>
@@ -684,7 +810,7 @@ export function Contact() {
 
             <label className="block">
               <span className="mb-1.5 block font-body text-sm font-semibold text-deep-blue">
-                Special request <span className="font-normal text-warm-gray/65">(optional)</span>
+                Special request <span className="font-normal text-warm-gray/80">(optional)</span>
               </span>
               <textarea
                 name="message"
@@ -696,21 +822,36 @@ export function Contact() {
               />
             </label>
 
-            <Button
-              type="submit"
-              variant="secondary"
-              className="w-full sm:w-auto"
-              disabled={status === "sending"}
-            >
-              {status === "sending" ? "Sending…" : "Send My Order Request"}
-            </Button>
+            <div className="space-y-4 border-t border-light-lavender pt-6">
+              {recapParts.length > 0 ? (
+                <p className="font-body text-sm font-semibold text-deep-blue" aria-live="polite">
+                  {recapParts.join(" · ")}
+                </p>
+              ) : null}
+              {status === "error" ? (
+                <p
+                  role="alert"
+                  className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-body text-sm font-semibold text-red-800"
+                >
+                  {errorMessage || "Something went wrong. Please try again or text us directly."}
+                </p>
+              ) : null}
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full sm:w-auto"
+                disabled={status === "sending"}
+              >
+                {status === "sending" ? "Sending…" : "Send My Order Request"}
+              </Button>
+            </div>
           </form>
         </div>
       </div>
 
       {status === "success" && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-deep-blue/55 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-deep-blue/55 p-4"
           role="presentation"
           onMouseDown={(event) => {
             if (event.currentTarget === event.target) {
@@ -749,12 +890,14 @@ export function Contact() {
             aria-describedby="order-confirmation-message"
             className="w-full max-w-md rounded-3xl border border-light-lavender bg-cream p-7 text-center shadow-2xl sm:p-9"
           >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lavender/15 text-2xl">
-              💜
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-light-lavender text-lavender">
+              <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+                <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+              </svg>
             </div>
             <h3
               id="order-confirmation-title"
-              className="mt-4 font-display text-3xl text-deep-blue"
+              className="mt-4 font-display text-3xl font-bold text-deep-blue"
             >
               Order Request Received!
             </h3>
@@ -777,8 +920,39 @@ export function Contact() {
                 </>
               )}
             </p>
+            {placedOrder ? (
+              <div className="mt-5 rounded-2xl border border-lavender/40 bg-white px-4 py-3 text-left font-body text-sm text-deep-blue">
+                <p className="font-bold">Your order</p>
+                <ul className="mt-2 space-y-1">
+                  {placedOrder.items.map((item) => (
+                    <li key={item.name} className="flex justify-between gap-3">
+                      <span>
+                        {item.quantity} × {item.name}
+                      </span>
+                      <span className="shrink-0 font-semibold">{item.total}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 flex justify-between gap-3 border-t border-light-lavender pt-2 font-bold">
+                  <span>Estimated total</span>
+                  <span>{placedOrder.estimatedTotal}</span>
+                </p>
+                <p className="mt-2">
+                  Pickup on <strong>{formatPickupDateLabel(placedOrder.pickupDate)}</strong>
+                </p>
+                <p className="mt-1">
+                  Payment:{" "}
+                  <strong>
+                    {PAYMENT_METHODS.find((method) => method.id === placedOrder.paymentMethod)?.label}
+                  </strong>
+                </p>
+                {placedOrder.paymentMethod === "zelle" || placedOrder.paymentMethod === "venmo" ? (
+                  <PaymentDetails method={placedOrder.paymentMethod} />
+                ) : null}
+              </div>
+            ) : null}
             {confirmationEmail ? (
-              <p className="mt-3 font-body text-sm text-warm-gray/85">
+              <p className="mt-3 font-body text-sm text-warm-gray">
                 No email within a few minutes? Check your spam folder, or text us at{" "}
                 <a href={`tel:${BRAND.phoneTel}`} className="font-semibold text-deep-blue">
                   {BRAND.phone}
@@ -791,7 +965,7 @@ export function Contact() {
             </p>
             <Button
               type="button"
-              variant="secondary"
+              variant="primary"
               className="mt-6 w-full"
               onClick={dismissDialog}
               autoFocus
@@ -823,12 +997,12 @@ function PaymentDetails({ method }: { method: Extract<PaymentMethodId, "zelle" |
   };
 
   return (
-    <div className="mt-3 rounded-2xl border border-lavender/30 bg-white/70 px-4 py-3 font-body text-sm text-deep-blue">
+    <div className="mt-3 rounded-2xl border border-lavender/40 bg-white/70 px-4 py-3 text-left font-body text-sm text-deep-blue">
       <p className="font-semibold">
         {method === "zelle" ? "Zelle" : "Venmo"}: {destination}
         {method === "zelle" ? ` · ${PAYMENT.zelleName}` : ""}
       </p>
-      <p className="mt-1 text-warm-gray/85">
+      <p className="mt-1 text-warm-gray">
         Please wait until we confirm your order before sending payment.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -837,7 +1011,7 @@ function PaymentDetails({ method }: { method: Extract<PaymentMethodId, "zelle" |
           onClick={() => {
             void copyDestination();
           }}
-          className="rounded-full border border-deep-blue/20 bg-white px-4 py-2 font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
+          className="inline-flex min-h-11 items-center rounded-full border border-deep-blue/30 bg-white px-5 font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
         >
           {copied ? "Copied" : "Copy"}
         </button>
@@ -846,7 +1020,7 @@ function PaymentDetails({ method }: { method: Extract<PaymentMethodId, "zelle" |
             href={venmoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-deep-blue/20 bg-white px-4 py-2 font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
+            className="inline-flex min-h-11 items-center rounded-full border border-deep-blue/30 bg-white px-5 font-semibold text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/40"
           >
             Open Venmo
           </a>

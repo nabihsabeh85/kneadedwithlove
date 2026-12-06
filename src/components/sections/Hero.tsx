@@ -1,4 +1,4 @@
-import { productImageSrc } from "../../constants";
+import { productImageSrc, productImageSrcSet } from "../../constants";
 import { Button } from "../ui/Button";
 import { WatercolorBackground } from "../ui/WatercolorBackground";
 
@@ -12,28 +12,18 @@ export function Hero() {
       <WatercolorBackground />
       <div className="relative mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-20 lg:px-12 lg:py-24">
         <div className="text-center lg:text-left">
-          <p className="mb-4 font-body text-xs font-bold tracking-[0.2em] text-lavender uppercase sm:text-sm">
-            Small-batch bakery · West Boca Raton
-          </p>
           <h1
             id="hero-heading"
             className="font-display text-5xl font-bold leading-[0.96] tracking-[-0.03em] text-deep-blue sm:text-6xl lg:text-7xl xl:text-8xl"
           >
             Sourdough made slowly, shared warmly.
           </h1>
-          <div className="mx-auto mt-6 max-w-xl space-y-4 font-body text-base leading-relaxed text-warm-gray/90 sm:text-lg lg:mx-0">
-            <p>Hi, I'm Veronica. I'm a wife, a mom of three, and a teacher.</p>
+          <div className="mx-auto mt-6 max-w-xl text-left font-body text-base leading-relaxed text-warm-gray sm:text-lg lg:mx-0">
             <p>
               This bakery started at my own kitchen counter, when I got tired of
               feeding my family bread full of preservatives and ingredients nobody
               needs. Real sourdough asks for four things: organic flour, water,
-              kosher salt, and a live starter. The slow fermentation makes bread
-              easier to digest and gentler on blood sugar, the way bread used to
-              be made.
-            </p>
-            <p>
-              I baked for my husband and kids first. Then friends started asking.
-              Now I'd love to bake for your family too.
+              kosher salt, and a live starter.
             </p>
           </div>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -62,6 +52,8 @@ export function Hero() {
           <div className="relative overflow-hidden rounded-[2.5rem] border-8 border-white bg-white shadow-2xl">
             <img
               src={productImageSrc("veronica.jpg")}
+              srcSet={productImageSrcSet("veronica.jpg", [600, 900])}
+              sizes="(min-width: 1024px) 560px, (min-width: 640px) 576px, 90vw"
               alt="Veronica holding a freshly baked sourdough loaf in her kitchen"
               width={768}
               height={1024}

@@ -2,6 +2,8 @@ type ImagePlaceholderProps = {
   alt: string;
   label?: string;
   src?: string;
+  srcSet?: string;
+  sizes?: string;
   className?: string;
 };
 
@@ -15,6 +17,8 @@ export function ImagePlaceholder({
   alt,
   label,
   src,
+  srcSet,
+  sizes,
   className = "",
 }: ImagePlaceholderProps) {
   if (src) {
@@ -22,7 +26,11 @@ export function ImagePlaceholder({
       <div className={`${FRAME} bg-cream ${className}`}>
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
           alt={alt}
+          width={800}
+          height={800}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"

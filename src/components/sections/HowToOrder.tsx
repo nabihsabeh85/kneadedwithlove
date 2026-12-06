@@ -23,12 +23,11 @@ export function HowToOrder() {
   return (
     <section
       id="order"
-      className="section-padding bg-gradient-to-b from-light-lavender/30 to-cream"
+      className="bg-gradient-to-b from-light-lavender/30 to-cream px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
       aria-labelledby="order-heading"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Simple & personal"
           headingId="order-heading"
           title="How to Order"
           subtitle="Ordering is easy. We're a small home bakery, so every order gets personal attention."
@@ -44,7 +43,7 @@ export function HowToOrder() {
                 {step.number}
               </span>
               <h3 className="mt-5 font-display text-2xl font-bold text-deep-blue">{step.title}</h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-warm-gray/85">
+              <p className="mt-2 font-body text-sm leading-relaxed text-warm-gray">
                 {step.description}
               </p>
             </li>
@@ -56,9 +55,6 @@ export function HowToOrder() {
           <strong>2 days in advance</strong> (order by <strong>12pm Eastern</strong>). Exact pickup
           address sent after your order is confirmed. Pay with <strong>Zelle</strong>,{" "}
           <strong>Venmo</strong>, or at pickup.
-        </p>
-        <p className="mt-4 text-center font-body text-xs leading-relaxed text-warm-gray/75">
-          {BRAND.cottageFoodNote}
         </p>
       </div>
     </section>

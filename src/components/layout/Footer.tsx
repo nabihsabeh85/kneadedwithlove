@@ -17,7 +17,7 @@ function SocialIcon({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-light-lavender bg-white/80 text-deep-blue transition-all hover:border-lavender hover:bg-light-lavender/50 hover:text-lavender"
+      className="flex h-11 w-11 items-center justify-center rounded-full border border-lavender/70 bg-white/80 text-deep-blue transition-colors hover:border-lavender hover:bg-light-lavender/50 hover:text-lavender"
     >
       {children}
     </a>
@@ -29,11 +29,11 @@ export function Footer() {
 
   return (
     <footer className="border-t border-light-lavender/80 bg-white/50">
-      <div className="section-padding mx-auto max-w-6xl">
+      <div className="section-padding mx-auto max-w-6xl pb-28 sm:pb-20 lg:pb-28">
         <div className="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-start sm:justify-between sm:text-left">
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <Logo size="lg" />
-            <p className="max-w-xs font-body text-sm text-warm-gray/90">
+            <p className="max-w-xs font-body text-sm text-warm-gray">
               {BRAND.tagline}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function Footer() {
             >
               {BRAND.email}
             </a>
-            <p className="max-w-xs font-body text-xs leading-relaxed text-warm-gray/70 sm:text-right">
+            <p className="max-w-xs font-body text-xs leading-relaxed text-warm-gray sm:text-right">
               {BRAND.cottageFoodNote}
             </p>
             <p className="font-body text-sm text-warm-gray/80">

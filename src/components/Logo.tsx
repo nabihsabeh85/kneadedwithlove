@@ -4,6 +4,8 @@ import { BRAND, LOGO_SRC } from "../constants";
 type LogoProps = {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
+  /** Set false when the logo sits inside another link. */
+  linked?: boolean;
 };
 
 const sizes = {
@@ -24,27 +26,32 @@ function LogoFallback({ size }: { size: LogoProps["size"] }) {
   );
 }
 
-export function Logo({ size = "md", className = "" }: LogoProps) {
+export function Logo({ size = "md", className = "", linked = true }: LogoProps) {
   const [imageError, setImageError] = useState(false);
+
+  const image = imageError ? (
+    <LogoFallback size={size} />
+  ) : (
+    <img
+      src={LOGO_SRC}
+      alt={linked ? `${BRAND.name}, back to home` : ""}
+      width={240}
+      height={240}
+      onError={() => setImageError(true)}
+      className={`${sizes[size]} rounded-full object-contain shadow-soft transition-transform duration-300 group-hover:scale-[1.02]`}
+    />
+  );
+
+  if (!linked) {
+    return <span className={`group inline-flex shrink-0 items-center ${className}`}>{image}</span>;
+  }
 
   return (
     <a
       href="#home"
       className={`group inline-flex shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue ${className}`}
-      aria-label={`${BRAND.name}, back to home`}
     >
-      {imageError ? (
-        <LogoFallback size={size} />
-      ) : (
-        <img
-          src={LOGO_SRC}
-          alt={`${BRAND.name}, homemade sourdough and baked goods`}
-          width={240}
-          height={240}
-          onError={() => setImageError(true)}
-          className={`${sizes[size]} rounded-full object-contain shadow-soft transition-transform duration-300 group-hover:scale-[1.02]`}
-        />
-      )}
+      {image}
     </a>
   );
 }

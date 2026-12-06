@@ -37,12 +37,11 @@ export function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="section-padding"
+      className="section-padding bg-light-lavender/35"
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Kind words"
           headingId="testimonials-heading"
           title="What Customers Say"
           subtitle={
@@ -71,7 +70,7 @@ export function Testimonials() {
                   <p className="font-display text-5xl leading-none text-soft-blue/60" aria-hidden>
                     “
                   </p>
-                  <blockquote className="mt-2 flex-1 font-body text-base leading-relaxed text-warm-gray/90 italic">
+                  <blockquote className="mt-2 flex-1 font-body text-base leading-relaxed text-warm-gray italic">
                     {item.quote}
                   </blockquote>
                   <footer className="mt-6 border-t border-light-lavender pt-4">

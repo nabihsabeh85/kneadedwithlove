@@ -1,4 +1,4 @@
-import { productImageSrc } from "../constants";
+import { productImageSrc, productImageSrcSet } from "../constants";
 
 export type MenuItem = {
   name: string;
@@ -12,6 +12,7 @@ export type MenuItem = {
   priceUsd: number | null;
   imageAlt: string;
   imageSrc?: string;
+  imageSrcSet?: string;
 };
 
 export type MenuCategory = {
@@ -32,6 +33,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 12,
         imageAlt: "Classic country sourdough loaf",
         imageSrc: productImageSrc("classic-country-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("classic-country-loaf.jpg"),
       },
       {
         name: "Za'atar",
@@ -40,6 +42,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 16,
         imageAlt: "Za'atar sourdough loaf",
         imageSrc: productImageSrc("zaatar-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("zaatar-loaf.jpg"),
       },
       {
         name: "Olive & Feta",
@@ -48,6 +51,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 18,
         imageAlt: "Olive and feta sourdough loaf",
         imageSrc: productImageSrc("olive-feta-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("olive-feta-loaf.jpg"),
       },
       {
         name: "Everything Bagel",
@@ -56,6 +60,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 16,
         imageAlt: "Everything bagel sourdough loaf",
         imageSrc: productImageSrc("everything-bagel-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("everything-bagel-loaf.jpg"),
       },
       {
         name: "Chocolate Chip",
@@ -64,6 +69,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 15,
         imageAlt: "Chocolate chip sourdough loaf",
         imageSrc: productImageSrc("chocolate-chip-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("chocolate-chip-loaf.jpg"),
       },
       {
         name: "Nutella",
@@ -72,6 +78,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 16,
         imageAlt: "Nutella sourdough loaf",
         imageSrc: productImageSrc("nutella-loaf.jpg"),
+        imageSrcSet: productImageSrcSet("nutella-loaf.jpg"),
       },
     ],
   },
@@ -86,6 +93,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 10,
         imageAlt: "Oatmeal dark chocolate sourdough cookies",
         imageSrc: productImageSrc("oatmeal-chocolate-cookies.jpg"),
+        imageSrcSet: productImageSrcSet("oatmeal-chocolate-cookies.jpg"),
       },
       {
         name: "S'mores Sourdough",
@@ -94,6 +102,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 10,
         imageAlt: "S'mores sourdough cookies",
         imageSrc: productImageSrc("smores-cookies.jpg"),
+        imageSrcSet: productImageSrcSet("smores-cookies.jpg"),
       },
     ],
   },
@@ -108,6 +117,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 30,
         imageAlt: "Funfetti Frenzy Vanilla cakepops",
         imageSrc: productImageSrc("cakepops-funfetti-frenzy-vanilla.jpg"),
+        imageSrcSet: productImageSrcSet("cakepops-funfetti-frenzy-vanilla.jpg"),
       },
       {
         name: "Choco Craze: Chocolate",
@@ -116,6 +126,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 30,
         imageAlt: "Choco Craze chocolate cakepops",
         imageSrc: productImageSrc("cakepops-choco-craze-chocolate.jpg"),
+        imageSrcSet: productImageSrcSet("cakepops-choco-craze-chocolate.jpg"),
       },
       {
         name: "Lemon Splash: Lemon",
@@ -124,6 +135,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 30,
         imageAlt: "Lemon Splash lemon cakepops",
         imageSrc: productImageSrc("cakepops-lemon-splash-lemon.jpg"),
+        imageSrcSet: productImageSrcSet("cakepops-lemon-splash-lemon.jpg"),
       },
       {
         name: "Campfire Crunch: S'mores",
@@ -132,6 +144,7 @@ export const menuCategories: MenuCategory[] = [
         priceUsd: 30,
         imageAlt: "Campfire Crunch s'mores cakepops",
         imageSrc: productImageSrc("cakepops-campfire-crunch-smores.jpg"),
+        imageSrcSet: productImageSrcSet("cakepops-campfire-crunch-smores.jpg"),
       },
     ],
   },

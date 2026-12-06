@@ -90,10 +90,25 @@ export const NAV_LINKS = [
   { href: "#testimonials", label: "Reviews" },
 ] as const;
 
-/** Brand logo at public/images/logo.png */
-export const LOGO_SRC = `${import.meta.env.BASE_URL}images/logo.png`;
+/**
+ * Brand logo. public/images/logo.png is the original (also the favicon). The
+ * site shows a 240px copy of it, public/images/opt/logo-240.webp, since the
+ * logo is never drawn larger than 112px.
+ */
+export const LOGO_SRC = `${import.meta.env.BASE_URL}images/opt/logo-240.webp`;
 
 /** Product photos served from public/images */
 export function productImageSrc(filename: string): string {
   return `${import.meta.env.BASE_URL}images/${filename}`;
+}
+
+/**
+ * Smaller WebP copies of a photo in public/images/opt, named <name>-<width>.webp.
+ * Regenerate them when a photo changes (see README, "Photos").
+ */
+export function productImageSrcSet(filename: string, widths: readonly number[] = [480, 800]): string {
+  const stem = filename.replace(/\.[a-z]+$/i, "");
+  return widths
+    .map((width) => `${import.meta.env.BASE_URL}images/opt/${stem}-${width}.webp ${width}w`)
+    .join(", ");
 }

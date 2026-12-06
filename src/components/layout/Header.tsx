@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND, NAV_LINKS } from "../../constants";
 import { Logo } from "../Logo";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -15,14 +17,38 @@ export function Header() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      // Keep Tab inside the open menu: the page behind it is scroll-locked.
+      const focusable = [
+        toggleRef.current,
+        ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href]") ?? []),
+      ].filter((element): element is HTMLElement => element !== null);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!focusable.includes(document.activeElement as HTMLElement)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    if (menuOpen) document.addEventListener("keydown", closeOnEscape);
+    if (menuOpen) document.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = "";
-      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
 
@@ -37,19 +63,19 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-3">
-          <Logo size="sm" />
-          <a
-            href="#home"
-            className="hidden leading-none text-deep-blue sm:block"
-            aria-label={`${BRAND.name}, back to home`}
-          >
+        <a
+          href="#home"
+          className="flex items-center gap-3 rounded-full leading-none text-deep-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-blue"
+        >
+          <Logo size="sm" linked={false} />
+          <span className="hidden sm:block">
             <span className="block font-display text-xl font-bold">Kneaded with Love</span>
-            <span className="mt-1 block font-body text-[0.65rem] font-bold tracking-[0.16em] text-lavender uppercase">
+            <span className="mt-1 block font-body text-xs font-bold tracking-[0.12em] text-lavender uppercase">
               West Boca bakery
             </span>
-          </a>
-        </div>
+          </span>
+          <span className="sr-only sm:hidden">{BRAND.name}, back to home</span>
+        </a>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
@@ -65,12 +91,13 @@ export function Header() {
 
         <a
           href="#contact"
-          className="hidden rounded-full bg-deep-blue px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-deep-blue/90 md:inline-flex"
+          className="hidden min-h-11 items-center rounded-full bg-deep-blue px-5 text-sm font-bold text-white shadow-soft transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-deep-blue/90 md:inline-flex"
         >
           Order Now
         </a>
 
         <button
+          ref={toggleRef}
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-light-lavender bg-white/80 text-deep-blue md:hidden"
           aria-expanded={menuOpen}
@@ -98,29 +125,30 @@ export function Header() {
 
       <div
         id="mobile-menu"
+        ref={menuRef}
         className={`md:hidden ${menuOpen ? "block" : "hidden"}`}
       >
         <nav
           className="border-t border-light-lavender/80 bg-cream px-5 py-6 shadow-soft"
           aria-label="Mobile navigation"
         >
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   onClick={closeMenu}
-                  className="block font-body text-lg font-semibold text-deep-blue"
+                  className="flex min-h-12 items-center font-body text-lg font-semibold text-deep-blue"
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            <li className="pt-2">
+            <li className="pt-4">
               <a
                 href="#contact"
                 onClick={closeMenu}
-                className="inline-flex w-full justify-center rounded-full bg-lavender px-6 py-3 font-semibold text-white"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-deep-blue px-6 font-semibold text-white"
               >
                 Start Your Order
               </a>

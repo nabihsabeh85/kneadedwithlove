@@ -29,7 +29,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const classes = `inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue sm:px-7 sm:text-base ${variants[variant]} ${className}`;
+  const classes = `inline-flex items-center justify-center min-h-11 rounded-full px-6 py-3 text-sm font-semibold transition-[background-color,border-color,box-shadow,transform] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-blue sm:px-7 sm:text-base ${variants[variant]} ${className}`;
 
   if (href) {
     return (

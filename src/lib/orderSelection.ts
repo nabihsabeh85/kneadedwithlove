@@ -6,8 +6,9 @@ export function addItemToOrder(name: string) {
       detail: name,
     }),
   );
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelector("#contact form")?.scrollIntoView({
-    behavior: "smooth",
+    behavior: reduceMotion ? "auto" : "smooth",
     block: "start",
   });
 }
