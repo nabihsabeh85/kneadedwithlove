@@ -9,7 +9,11 @@ import {
 import { menuCategories } from "../../data/menu";
 import { fetchPickupDates, getOrderIntakeUrl, submitOrder } from "../../lib/orderIntake";
 import { clearOrder, setItemQuantity, useOrderQuantities } from "../../lib/orderSelection";
-import { listAvailablePickupDates, formatPickupDateLabel } from "../../lib/pickupAvailability";
+import {
+  listAvailablePickupDates,
+  formatPickupDateLabel,
+  withoutBreakDates,
+} from "../../lib/pickupAvailability";
 import { PickupCalendar } from "../ui/PickupCalendar";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Button } from "../ui/Button";
@@ -112,9 +116,10 @@ export function Contact() {
   // Set only once the order backend confirms it sent the confirmation email, so
   // the success dialog never promises mail we cannot account for.
   const [confirmationEmail, setConfirmationEmail] = useState("");
-  const [pickupDates, setPickupDates] = useState<string[]>(() =>
+  const [listedDates, setListedDates] = useState<string[]>(() =>
     listAvailablePickupDates(new Date()),
   );
+  const pickupDates = useMemo(() => withoutBreakDates(listedDates), [listedDates]);
   const [pickupDatesStatus, setPickupDatesStatus] = useState<"loading" | "ready" | "local">(
     getOrderIntakeUrl() ? "loading" : "local",
   );
@@ -129,13 +134,13 @@ export function Contact() {
     void fetchPickupDates(intakeUrl)
       .then((dates) => {
         if (cancelled) return;
-        setPickupDates(dates);
+        setListedDates(dates);
         setPickupDatesStatus("ready");
       })
       .catch((error) => {
         console.error("Could not load pickup dates from the order system", error);
         if (cancelled) return;
-        setPickupDates(listAvailablePickupDates(new Date()));
+        setListedDates(listAvailablePickupDates(new Date()));
         setPickupDatesStatus("local");
       });
 

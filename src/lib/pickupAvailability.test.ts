@@ -8,6 +8,8 @@ import {
   maxPickupYmd,
   minPickupYmd,
   parseYmd,
+  upcomingBreakDates,
+  withoutBreakDates,
 } from "./pickupAvailability.ts";
 
 describe("pickup availability", () => {
@@ -65,6 +67,22 @@ describe("pickup availability", () => {
     const now = new Date("2026-09-21T11:00:00-04:00");
     assert.equal(isPickupDateAllowed("Sunday", now), false);
     assert.equal(isPickupDateAllowed("2026-09-23", now), true);
+  });
+
+  it("closes every day of the vacation and reopens the day after", () => {
+    const now = new Date("2026-12-20T14:00:00-05:00");
+    const dates = withoutBreakDates(
+      listAvailablePickupDates(now, { blocked: [], opened: ["2026-12-24"] }),
+    );
+    assert.equal(dates[0], "2027-01-03");
+    assert.equal(dates.at(-1), "2027-01-17");
+  });
+
+  it("stops marking vacation days once they have passed", () => {
+    const lastDay = new Date("2027-01-02T23:00:00-05:00");
+    assert.deepEqual(upcomingBreakDates(lastDay), ["2027-01-02"]);
+    const after = new Date("2027-01-03T00:30:00-05:00");
+    assert.deepEqual(upcomingBreakDates(after), []);
   });
 
   it("formats the date customers see", () => {

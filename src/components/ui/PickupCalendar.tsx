@@ -3,7 +3,9 @@ import {
   addDaysYmd,
   formatPickupDateLabel,
   parseYmd,
+  PICKUP_BREAK,
   toYmd,
+  upcomingBreakDates,
 } from "../../lib/pickupAvailability";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -17,6 +19,24 @@ type PickupCalendarProps = {
 
 function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
+}
+
+function monthKeys(dates: Iterable<string>): Set<string> {
+  const keys = new Set<string>();
+  for (const date of dates) {
+    const parsed = parseYmd(date);
+    if (parsed) keys.add(monthKey(parsed.year, parsed.month));
+  }
+  return keys;
+}
+
+/** "January 2" */
+function formatMonthDay(ymd: string): string {
+  const parsed = parseYmd(ymd);
+  if (!parsed) return ymd;
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" }).format(
+    new Date(parsed.year, parsed.month - 1, parsed.day),
+  );
 }
 
 function startOfCalendar(year: number, month: number): string {
@@ -33,14 +53,15 @@ export function PickupCalendar({
 }: PickupCalendarProps) {
   const available = useMemo(() => new Set(availableDates), [availableDates]);
   const sorted = useMemo(() => [...availableDates].sort(), [availableDates]);
-  const availableMonths = useMemo(() => {
-    const keys = new Set<string>();
-    for (const date of sorted) {
-      const parsed = parseYmd(date);
-      if (parsed) keys.add(monthKey(parsed.year, parsed.month));
-    }
-    return keys;
-  }, [sorted]);
+  const availableMonths = useMemo(() => monthKeys(sorted), [sorted]);
+  const breakDates = useMemo(() => new Set(upcomingBreakDates(new Date())), []);
+  // Break months stay reachable so customers can see why those days are closed.
+  const browsableMonths = useMemo(
+    () => [...availableMonths, ...monthKeys(breakDates)],
+    [availableMonths, breakDates],
+  );
+  const firstDateAfterBreak = sorted.find((date) => date > PICKUP_BREAK.end);
+  const [showBreakNote, setShowBreakNote] = useState(false);
 
   const initialMonth = useMemo(() => {
     const seed = value && parseYmd(value) ? value : sorted[0];
@@ -79,10 +100,10 @@ export function PickupCalendar({
 
   const prevMonth = new Date(visible.year, visible.month - 2, 1);
   const nextMonth = new Date(visible.year, visible.month, 1);
-  const canGoPrev = [...availableMonths].some(
+  const canGoPrev = browsableMonths.some(
     (key) => key <= monthKey(prevMonth.getFullYear(), prevMonth.getMonth() + 1),
   );
-  const canGoNext = [...availableMonths].some(
+  const canGoNext = browsableMonths.some(
     (key) => key >= monthKey(nextMonth.getFullYear(), nextMonth.getMonth() + 1),
   );
 
@@ -140,15 +161,23 @@ export function PickupCalendar({
             const inMonth = parsed?.month === visible.month;
             const isAvailable = available.has(ymd);
             const isSelected = value === ymd;
+            const isBreak = !isAvailable && breakDates.has(ymd);
 
             return (
               <button
                 key={ymd}
                 type="button"
-                disabled={disabled || !isAvailable}
-                onClick={() => onChange(ymd)}
-                aria-label={formatPickupDateLabel(ymd)}
-                aria-pressed={isSelected}
+                disabled={disabled || (!isAvailable && !isBreak)}
+                onClick={() => {
+                  setShowBreakNote(isBreak);
+                  if (!isBreak) onChange(ymd);
+                }}
+                aria-label={
+                  isBreak
+                    ? `${formatPickupDateLabel(ymd)}, closed for vacation`
+                    : formatPickupDateLabel(ymd)
+                }
+                aria-pressed={isBreak ? undefined : isSelected}
                 className={`flex h-11 items-center justify-center rounded-xl font-body text-sm transition-colors ${
                   isSelected
                     ? "bg-deep-blue font-bold text-white"
@@ -156,7 +185,9 @@ export function PickupCalendar({
                       ? `bg-light-lavender/70 font-semibold text-deep-blue hover:bg-light-lavender ${
                           inMonth ? "" : "ring-1 ring-inset ring-lavender/40"
                         }`
-                      : "text-warm-gray/40"
+                      : isBreak
+                        ? "text-warm-gray/80 line-through hover:bg-light-lavender/40"
+                        : "text-warm-gray/40"
                 } disabled:cursor-not-allowed`}
               >
                 {parsed?.day}
@@ -165,11 +196,35 @@ export function PickupCalendar({
           })}
         </div>
       </div>
+      <div role="status">
+        {showBreakNote ? (
+          <div className="mt-3 rounded-2xl border border-lavender/40 bg-light-lavender/50 px-4 py-3">
+            <p className="font-display text-xl font-bold text-deep-blue">
+              I'm taking a little break
+            </p>
+            <p className="mt-1 font-body text-sm leading-relaxed text-warm-gray">
+              The oven is resting while I'm on vacation through{" "}
+              {formatMonthDay(PICKUP_BREAK.end)}.{" "}
+              {firstDateAfterBreak ? (
+                <>
+                  Pickups start again{" "}
+                  <strong className="text-deep-blue">
+                    {formatMonthDay(firstDateAfterBreak)}
+                  </strong>
+                  , so choose any highlighted date from then on.{" "}
+                </>
+              ) : null}
+              I can't wait to bake for you!
+            </p>
+            <p className="mt-1 font-script text-2xl text-lavender">Veronica</p>
+          </div>
+        ) : null}
+      </div>
       {value ? (
         <p className="mt-3 font-body text-sm text-deep-blue">
           Pickup on <strong>{formatPickupDateLabel(value)}</strong>
         </p>
-      ) : (
+      ) : showBreakNote ? null : (
         <p className="mt-3 font-body text-sm text-warm-gray">
           Choose a date at least 2 days out. Orders after 12pm Eastern count from
           the next morning.

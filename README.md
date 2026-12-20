@@ -258,6 +258,8 @@ Manage exceptions on the **Availability** tab of the same spreadsheet (created o
 - If the same day is both Blocked and Open, **Blocked wins**.
 - Delete a row (or clear Status) to go back to the default.
 
+For a vacation with a note to customers, also set the dates in `PICKUP_BREAK` (`src/lib/pickupAvailability.ts`). The site then closes those days and shows Veronica's vacation note when someone taps one. Add the same range to the Availability tab as Blocked, so the order system refuses those days too.
+
 ---
 
 ## Run locally

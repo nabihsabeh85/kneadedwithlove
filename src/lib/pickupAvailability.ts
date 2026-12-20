@@ -8,6 +8,14 @@ export const MIN_LEAD_DAYS = 2;
 export const CUTOFF_HOUR = 12;
 export const BOOKING_HORIZON_DAYS = 28;
 
+/**
+ * Vacation: no pickups from start through end, both days included. Tapping one
+ * of these days in the calendar shows a note instead of selecting it. It stops
+ * applying by itself once the end date passes. To announce the next break,
+ * change the dates here and add the same range to the Availability sheet.
+ */
+export const PICKUP_BREAK = { start: "2026-12-20", end: "2027-01-02" } as const;
+
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type AvailabilityRules = {
@@ -132,6 +140,24 @@ export function isPickupDateAllowed(
   timeZone: string = PICKUP_TIMEZONE,
 ): boolean {
   return listAvailablePickupDates(now, rules, timeZone).includes(ymd);
+}
+
+export function isBreakDate(ymd: string): boolean {
+  return ymd >= PICKUP_BREAK.start && ymd <= PICKUP_BREAK.end;
+}
+
+/** Applied to every list of dates, including the one from the order system. */
+export function withoutBreakDates(dates: readonly string[]): string[] {
+  return dates.filter((date) => !isBreakDate(date));
+}
+
+/** Break days from today on. Empty once the break is over. */
+export function upcomingBreakDates(
+  now: Date,
+  timeZone: string = PICKUP_TIMEZONE,
+): string[] {
+  const today = zonedDateParts(now, timeZone).ymd;
+  return eachYmd(PICKUP_BREAK.start, PICKUP_BREAK.end).filter((date) => date >= today);
 }
 
 export function formatPickupDateLabel(ymd: string): string {
