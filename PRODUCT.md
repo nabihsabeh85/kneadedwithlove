@@ -30,7 +30,7 @@ Three things a nearby bakery cannot copy:
 - Pickup dates are at least 2 days out, ordered before 12pm Eastern, within a 4-week horizon. Veronica blocks or opens dates on the Availability tab of the Orders Google Sheet.
 - Orders post to a Google Apps Script web app (scripts/google-apps/OrderIntake.gs) that writes a sheet row and emails the bakery and the customer. FormSubmit.co is the fallback when VITE_ORDER_INTAKE_URL is unset. In that case the site must not claim a confirmation email was sent.
 - Payment: Zelle to (917) 671-7674, Venmo to @veronica-sabeh, or pay at pickup. Customers pay after the order is confirmed.
-- Customer contact for questions and failed orders: text or call (561) 750-0896.
+- Customer contact for questions and failed orders: text or call (917) 671-7674.
 - Order status is worked in the sheet: New, Confirmed, Paid, Ready, Picked up, Cancelled.
 
 ## Capabilities and Constraints

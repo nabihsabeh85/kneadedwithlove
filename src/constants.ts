@@ -2,8 +2,8 @@ export const BRAND = {
   name: "Kneaded with Love",
   tagline: "Homemade sourdough & baked goods",
   email: "hello@kneadedwithlove.com",
-  phone: "(561) 750-0896",
-  phoneTel: "5617500896",
+  phone: "(917) 671-7674",
+  phoneTel: "9176717674",
   location: "West Boca Raton",
   pickupNote:
     "Pre-order only. Choose a pickup date at least 2 days in advance (order by 12pm Eastern). Exact pickup address sent after your order is confirmed.",

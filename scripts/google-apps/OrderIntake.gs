@@ -25,7 +25,7 @@ const CONFIG = {
   BAKERY_EMAIL: "hello@kneadedwithlove.com",
   TIMEZONE: "America/New_York",
   BRAND_NAME: "Kneaded with Love",
-  BRAND_PHONE: "(561) 750-0896",
+  BRAND_PHONE: "(917) 671-7674",
   /** Zelle stays on this number. Keep in sync with PAYMENT.zelleRecipient in src/constants.ts */
   ZELLE_RECIPIENT: "(917) 671-7674",
   /** Keep in sync with PAYMENT.venmoUsername in src/constants.ts */
